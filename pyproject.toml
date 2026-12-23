@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "puppy-humanizer"
+version = "1.0.0"
+description = "小狗去AI味：本地规则引擎检测AI腔并润色改写（非大模型，无广告）"
+requires-python = ">=3.9"
+dependencies = []
+
+[tool.setuptools]
+packages = ["humanizercore"]
