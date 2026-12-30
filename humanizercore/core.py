@@ -317,3 +317,24 @@ DEMO_TEXT = ("众所周知，随着科技的不断发展，人工智能正在深
              "不仅赋能了整个生态链路，而且彰显了团队的创新能力，标志着行业"
              "迈入了新篇章。此外，它还具有至关重要的意义，未来可期。"
              "希望对你有所帮助。")
+
+
+def voice_profile(sample):
+    """学 blader/humanizer 声音匹配：从作者样本提取句长/标点/连接词习惯，
+    改写后可对照，避免把作者本人习惯误判成AI腔。只统计不生成。"""
+    if not isinstance(sample, str) or len(sample.strip()) < 50:
+        raise ValueError("样本太短（至少50字）提取不了声音习惯")
+    st = _stats(sample, split_sentences(sample))
+    return {"avg_sentence_len": st["avg_sentence_len"], "sentence_cv": st["sentence_cv"],
+            "comma_per_100": st["comma_per_100"], "dash_per_1000": round(st["dash_count"]*1000/max(st["chars"],1),2),
+            "connector_per_1000": st["connector_per_1000"], "chars": st["chars"],
+            "note": "样本里高频的习惯（如爱用破折号）不应在改写时一刀切删掉"}
+
+def check_facts(before, after):
+    """学 blader「不编造/不丢事实」：核对数字、百分比、日期、英文专名是否保全。
+    返回丢失/新增清单，新增数字是编造红旗。"""
+    pat = re.compile(r"\d+(?:\.\d+)?%?|\d{4}[-/年]\d{1,2}(?:[-/月]\d{1,2}日?)?|[A-Z][A-Za-z0-9]{2,}")
+    b, a = Counter(pat.findall(before)), Counter(pat.findall(after))
+    lost = sorted((b - a).elements()); added = sorted((a - b).elements())
+    return {"ok": not lost and not added, "lost": lost, "added": added,
+            "note": "added 非空=改写可能编了新数字/专名，请人工核对" if added else "数字与专名保全"}

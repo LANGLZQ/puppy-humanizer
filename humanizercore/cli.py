@@ -1,6 +1,6 @@
 """小狗去AI味命令行：check 检测 / rewrite 改写 / batch 批量 / demo。"""
 import argparse, json, os, sys
-from .core import VERSION, STYLES, DEMO_TEXT, analyze, rewrite, diff_text, batch_rewrite
+from .core import VERSION, STYLES, DEMO_TEXT, analyze, rewrite, diff_text, batch_rewrite, voice_profile, check_facts
 
 def _read(path):
     if path == "-":
@@ -37,6 +37,8 @@ def main(argv=None):
     b = sub.add_parser("batch", help="批量改写目录下 .txt/.md")
     b.add_argument("dir"); b.add_argument("--style", default="通用", choices=STYLES)
     b.add_argument("--out-dir", required=True)
+    v = sub.add_parser("voice", help="从作者样本提取声音习惯（学 blader 声音匹配）"); v.add_argument("file")
+    f = sub.add_parser("facts", help="核对改写前后数字/专名保全（防编造）"); f.add_argument("before"); f.add_argument("after")
     a = p.parse_args(argv)
     try:
         if a.cmd in (None, "gui"):
@@ -50,6 +52,13 @@ def main(argv=None):
             print(f"\n改写后（{r['before']['score']}->{r['after']['score']}分）：")
             print(r["text"])
             print("修复清单：", "；".join(f"{f['action']}×{f['count']}" for f in r["fixes"]))
+        elif a.cmd == "voice":
+            print(json.dumps(voice_profile(_read(a.file)), ensure_ascii=False, indent=2))
+        elif a.cmd == "facts":
+            r = check_facts(_read(a.before), _read(a.after))
+            print(json.dumps(r, ensure_ascii=False, indent=2))
+            if not r["ok"]:
+                return 2
         elif a.cmd == "check":
             report = analyze(_read(a.file))
             if a.json:
@@ -66,6 +75,8 @@ def main(argv=None):
                   f"  风格：{a.style}", file=sys.stderr)
             print("修复清单：" + ("；".join(f"{f['action']}×{f['count']}"
                   for f in r["fixes"]) or "无"), file=sys.stderr)
+            fc = check_facts(text, r["text"])
+            print("事实核对：" + ("数字/专名保全" if fc["ok"] else f"丢失{fc['lost']} 新增{fc['added']}"), file=sys.stderr)
             if a.diff:
                 print(diff_text(text, r["text"]))
             if a.out:
