@@ -109,3 +109,16 @@ class TestCli(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+import sys as _s; _s.path.insert(0,str(__import__("pathlib").Path(__file__).resolve().parents[1]))
+from humanizercore.core import voice_profile, check_facts
+class VoiceFactsTest(unittest.TestCase):
+    def test_voice_profile(self):
+        p=voice_profile("我写东西喜欢短句。就这样。偶尔用破折号——真的偶尔。逗号也少用，基本靠句号断。"*3)
+        self.assertIn("avg_sentence_len",p); self.assertGreater(p["chars"],50)
+    def test_voice_short_rejected(self):
+        with self.assertRaises(ValueError): voice_profile("太短")
+    def test_check_facts(self):
+        self.assertTrue(check_facts("2026年增长了30%，用了Python。","用了Python，2026年增长30%。")["ok"])
+        r=check_facts("增长30%","增长45%")
+        self.assertFalse(r["ok"]); self.assertIn("45%",r["added"])
