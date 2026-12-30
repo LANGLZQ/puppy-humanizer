@@ -16,3 +16,6 @@
 - AI 生成鉴定：分数是风格指标，README 明示不作鉴定结论，避免误伤。
 - 语音校准（学作者文风）：需样本建模，v1 先做风格预设。
 许可证：思路借鉴，代码与词库全部自写。
+
+## 2026-12-23 本轮竞品搜索（助手五）
+搜了：blader/humanizer v3.1(26模式/声音样本匹配/不编造事实/改写后复查残留)、Wikipedia Signs of AI writing、GPTZero(perplexity/burstiness)、Undetectable AI/StealthWriter/HIX(风格迁移订阅制，不学收费与绕检测定位)、中文去AI味工具。抽优点落地：voice_profile 从作者样本提取句长/逗号/破折号/连接词习惯（CLI voice）；check_facts 核对改写前后数字/日期/英文专名保全、新增即编造红旗（CLI facts，rewrite 自动打印核对）。没做：大模型语义重写、绕检测承诺。

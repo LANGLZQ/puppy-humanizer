@@ -1,4 +1,5 @@
 # 更新日志
+- 小优化（2026-12-23，不升版）：声音样本画像 voice + 事实保真核对 facts（学 blader），rewrite 自动核对数字/专名；测试 20 全过。
 
 ## v1.0.0（2026-12-23）
 首版。广搜 humanizer 系（blader/humanizer、ai-humanizer、中文去AI味
